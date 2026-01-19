@@ -1,0 +1,68 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+/.idea/
+*.jks
+*.keystore
+keystore.properties
+
+# Gradle files
+.gradle/
+build/
+
+# Local configuration files
+
+# Android Studio and IntelliJ IDEA files
+.idea/
+*.iws
+*.ipr
+
+# Android Studio cache
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/gradle.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/httpRequests/
+
+# Keystore files
+
+# Log files
+*.log
+
+# OS-specific files
+Thumbs.db
+
+# Build directories
+app/build/
+*/build/
+
+# Proguard configuration files
+proguard-rules.pro
+
+# Miscellaneous
+*.apk
+*.aab
+*.dm
+*.ap_
+*.dex
+*.class
+output-metadata.json
+# Android NDK
+ndkBuild/
+/app/release/output-metadata.json
+/app/releaseDemo/output-metadata.json

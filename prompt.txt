@@ -1,0 +1,142 @@
+You are a senior Android engineer with deep experience in Kotlin, scoped storage, foreground services, and FFmpeg on Android.
+
+Your task is to design and implement a native Android application (NOT intended for Google Play Store release) that converts user-selected media from the gallery into a predefined specification using FFmpeg.
+
+GENERAL CONSTRAINTS
+- Language: Kotlin
+- Min SDK: 26
+- Target SDK: Latest
+- App is NOT intended for Google Play Store
+- FFmpeg engine: ffmpeg-kit (full / GPL build)
+- All media must be COPIED from content URI to app cache before processing
+- Original gallery files must never be modified
+- Output files must be generated in app-controlled storage
+- App must work fully offline
+
+MEDIA PICKING
+- Use Storage Access Framework (ACTION_OPEN_DOCUMENT)
+- Allow picking images and videos
+- Support multiple selection
+- Enforce MAX INPUT FILE SIZE = 100 MB (image or video)
+- Reject files larger than 100 MB at selection time
+- Persist URI permission only when required
+- Never rely on filesystem paths from external storage
+
+VIDEO CONVERSION SPEC (HARD REQUIREMENTS)
+- Output format: .mp4
+- Video codec: H.264 (libx264)
+- Audio codec: AAC
+- Max resolution: 1920x1080 (maintain aspect ratio)
+- Max frame rate: 29 fps
+- Pixel format: yuv420p
+- Fast start enabled (moov atom at beginning)
+- Output file size MUST be <= 50 MB
+- If source exceeds limits, re-encode
+- Enforce output size using TWO-PASS encoding
+- Dynamically calculate video bitrate:
+    video_bitrate = ((50MB * 8) / duration_seconds) - audio_bitrate
+- Audio bitrate: 128 kbps
+- Reject videos shorter than 1 second
+- Reject corrupted or unreadable files
+
+IMAGE CONVERSION SPEC (HARD REQUIREMENTS)
+- Output format: JPEG (.jpg)
+- Max resolution: 1920x1080 (maintain aspect ratio)
+- Output file size MUST be <= 5 MB
+- Strip metadata (EXIF)
+- Use FFmpeg for image conversion
+- Retry compression by increasing q:v until size <= 5 MB
+- Reject unsupported or corrupted images
+
+FOREGROUND SERVICE & PROCESS SURVIVAL (CRITICAL)
+- ALL conversions MUST run inside a Foreground Service
+- Persistent notification is REQUIRED during processing
+- App must survive:
+    - screen off
+    - app backgrounding
+    - low-memory conditions
+    - process death
+- Use WorkManager ONLY as a scheduler, not for heavy processing
+- Foreground service must support:
+    - start
+    - pause (if feasible)
+    - cancel safely
+- Ensure no orphan FFmpeg processes remain after cancellation
+
+ARCHITECTURE
+- MVVM
+- Single-activity architecture
+- Jetpack components only
+- Batch processing supported with internal queue
+- Each media item must expose:
+    - status (pending / processing / success / failed)
+    - progress percentage
+    - elapsed time
+    - error reason (if failed)
+
+FFMPEG EXECUTION
+- All FFmpeg commands must be explicit and deterministic
+- Capture stdout and stderr logs
+- Parse FFmpeg progress reliably
+- Handle cancellation safely
+- Ensure no file descriptor leaks
+- Ensure large files (>500MB input) are processed via streaming (no full memory load)
+
+EXPORT FEATURE (MANDATORY)
+- Add an option to export converted files to a user-selected directory
+- Use Storage Access Framework (ACTION_OPEN_DOCUMENT_TREE)
+- Support exporting:
+    - single file
+    - multiple files (batch)
+- Handle SAF URI permissions correctly
+- Provide clear success/failure feedback per exported file
+
+UI REQUIREMENTS
+- Minimal, functional UI
+- Media picker button
+- List of selected files showing:
+    - filename
+    - type (image/video)
+    - size
+    - status
+    - progress bar
+- Start conversion button
+- Export button (enabled only after success)
+- Clear error messages for failed items
+- No unnecessary animations or visual clutter
+
+ERROR HANDLING
+- Gracefully handle:
+    - insufficient storage
+    - invalid media
+    - FFmpeg failure
+    - user cancellation
+    - SAF permission denial
+- Provide human-readable error messages
+- Never crash the app due to malformed media
+
+SECURITY & PERFORMANCE
+- No network access required
+- No unnecessary permissions
+- Avoid loading full media files into memory
+- Clean up cache files automatically after successful export or cancellation
+- Log important lifecycle events for debugging
+
+DELIVERABLES
+1. Project structure
+2. Gradle configuration including ffmpeg-kit dependency
+3. Media picker implementation with size validation
+4. URI → File copy utility
+5. Foreground service implementation
+6. FFmpeg command builder for video
+7. FFmpeg command builder for image
+8. Two-pass bitrate calculation logic
+9. Progress parsing logic
+10. SAF export implementation
+11. Cache cleanup strategy
+12. Example FFmpeg commands used
+13. Explanation of key design decisions
+
+Do NOT provide high-level explanations only.
+Provide concrete Kotlin code, FFmpeg commands, and implementation details.
+Assume the reader is an experienced Android developer.
